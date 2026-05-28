@@ -1,0 +1,49 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: cams-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: cams
+      POSTGRES_USER: cams
+      POSTGRES_PASSWORD: cams
+    ports:
+      - "5432:5432"
+    volumes:
+      - cams-db-data:/var/lib/postgresql/data
+    networks:
+      - cams-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cams -d cams"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: cams-api:latest
+    container_name: cams-api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SERVER_PORT: 8080
+      DB_URL: jdbc:postgresql://db:5432/cams
+      DB_USER: cams
+      DB_PASSWORD: cams
+    ports:
+      - "8080:8080"
+    networks:
+      - cams-net
+
+networks:
+  cams-net:
+    driver: bridge
+
+volumes:
+  cams-db-data:
