@@ -20,8 +20,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
-import java.util.List;
-
 @Service
 public class PolicyService {
 
@@ -34,7 +32,7 @@ public class PolicyService {
     }
 
     @Transactional
-    @CacheEvict(cacheNames = {"policies", "policyById", "policyControls"}, allEntries = true)
+    @CacheEvict(cacheNames = "policyById", allEntries = true)
     public PolicyResponse create(PolicyRequest req) {
         SecurityContextHolder.requireRole(Roles.ADMIN);
 
@@ -62,8 +60,6 @@ public class PolicyService {
     }
 
     @Transactional(readOnly = true)
-    @Cacheable(cacheNames = "policies",
-            key = "T(java.util.Objects).hash(#root.target.currentOrgId(), #framework, #pageable)")
     public Page<PolicyResponse> list(String framework, Pageable pageable) {
         Long orgId = currentOrgId();
         Page<PolicyFramework> page = StringUtils.hasText(framework)
@@ -80,13 +76,7 @@ public class PolicyService {
         return PolicyMapper.toResponse(p);
     }
 
-    @Transactional(readOnly = true)
-    public List<PolicyFramework> loadAll(List<Long> ids) {
-        return policyRepo.findAllById(ids);
-    }
-
-    /** Public so cache key SpEL can reach it; not part of the controller surface. */
-    public Long currentOrgId() {
+    private Long currentOrgId() {
         Long org = SecurityContextHolder.get().organizationId();
         return org != null ? org : 0L;
     }
