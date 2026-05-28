@@ -1,0 +1,42 @@
+# Build output
+target/
+build/
+out/
+*.jar
+*.war
+
+# Maven
+.mvn/
+mvnw
+mvnw.cmd
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.classpath
+.project
+.factorypath
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Local config / secrets
+.env
+.env.local
+application-local.properties
+
+# Docker
+.docker/
+
+# Coverage
+.coverage/
+jacoco.exec
