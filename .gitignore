@@ -40,3 +40,9 @@ application-local.properties
 # Coverage
 .coverage/
 jacoco.exec
+
+# Reference screenshots (local only)
+images/
+
+# Personal notes
+INTERVIEW_GUIDE.md
